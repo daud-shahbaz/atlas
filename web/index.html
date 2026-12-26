@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATLAS — Intelligent Warehouse Automation System</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="header">
+  <div class="brand"><svg viewBox="0 0 44 40" width="41" aria-hidden="true"><path fill="#ffbf39" d="M1 36 19 3h7L8 36zm12 0 14-25 16 25h-9l-7-12-6 12z"/></svg><div>ATLAS<small>Warehouse automation</small></div></div>
+  <nav aria-label="Workspace">
+    <button class="nav active" data-tab="simulation">Mission control</button>
+    <button class="nav" data-tab="benchmark">Benchmarks</button>
+    <button class="nav" data-tab="guide">Methodology</button>
+  </nav>
+  <div class="team"><b>Abdul Muizz &amp; Daud</b>COMSATS University Islamabad</div>
+</div></header>
+<main>
+<section class="intro">
+  <div class="title"><h1 id="pageTitle">Warehouse floor</h1><span id="missionStatus" role="status" class="status"><i></i><b id="statusLabel">Connecting…</b></span></div>
+  <div id="buttons">
+    <button class="primary" id="run" disabled>Start mission</button>
+    <button class="secondary" id="step" disabled><svg viewBox="0 0 18 18"><path d="m3 3 8 6-8 6zM14 3v12"/></svg>Step</button>
+    <button class="secondary" id="reset" disabled><svg viewBox="0 0 18 18"><path d="M3 8a6 6 0 1 1 1 5M3 3v5h5"/></svg>Reset</button>
+  </div>
+</section>
+<section class="tab" id="simulation">
+  <div class="metrics">
+    <article><div class="glyph"><svg viewBox="0 0 24 24"><path d="M3 7 12 2 21 7V17L12 22 3 17ZM3 7l9 5 9-5M12 12v10M7 5l9 5v4"/></svg></div>
+    <div><label>Packages delivered</label><div class="metric"><strong id="delivered">—</strong><small id="total"></small></div><span id="cargo"></span></div></article>
+    <article><div class="glyph"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="18" height="12" rx="2"/><path d="M22 10v4M6 10v4m4-4v4m4-4v4"/></svg></div>
+    <div><label>Battery</label><div class="metric"><strong id="battery">—</strong><div class="meter"><i id="batteryBar"></i></div></div><span id="batteryUnits"></span></div></article>
+    <article><div class="glyph"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h9a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h9"/></svg></div>
+    <div><label>Distance traveled</label><div class="metric"><strong id="moves">—</strong><small>moves</small></div><span id="energy"></span></div></article>
+    <article><div class="glyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="M10 2h4m-2 2V2m0 6v5l3 2M19 6l2-2"/></svg></div>
+    <div><label>Elapsed time</label><div class="metric"><strong id="ticks">—</strong><small>ticks</small></div><span id="replans"></span></div></article>
+  </div>
+  <div class="workspace">
+    <div class="left">
+      <section class="board">
+        <div class="boardhead"><div class="map-id"><i></i><b id="mapMode">Standard</b><span>16 × 12</span></div>
+          <div class="options">
+          <label><input type="checkbox" id="showSearch">Explored cells</label>
+          <label><input type="checkbox" id="editObstacles">Edit obstacles</label>
+          </div>
+        </div>
+        <div class="canvasbox"><canvas id="map" width="1152" height="864" role="img" aria-label="Warehouse grid. Enable Edit obstacles and click a free floor tile to toggle an obstacle."></canvas></div>
+        <div class="legend"><span><i class="dot robot"></i>Robot</span><span><i class="dot package"></i>Package</span><span><i class="dot shelf"></i>Shelf</span><span><i class="dot rough"></i>Cost 3</span><span><i class="dot blocked"></i>Obstacle</span><span><i class="dot route"></i>Route</span><span><i class="dot dock"></i>Dock</span><span><i class="dot charge"></i>Charger</span></div>
+      </section>
+      <section class="panel activity"><div class="panel-head"><h2>Activity log</h2><span class="tag" id="logCount"></span></div><div id="events" class="events"></div></section>
+    </div>
+    <aside class="right">
+      <section class="panel controls">
+        <div class="panel-head"><h2>Mission settings</h2><span class="tag" id="settingsCount"></span></div>
+        <label for="scenario">Warehouse layout</label>
+        <select id="scenario"><option value="standard">Standard warehouse</option><option value="weighted">Weighted floor</option><option value="disruption">Disrupted aisles</option></select>
+        <label for="algorithm">Pathfinding algorithm</label>
+        <select id="algorithm"><option value="A*">A* search</option><option value="BFS">Breadth-first search (BFS)</option><option value="DFS">Depth-first search (DFS)</option><option value="UCS">Uniform cost search (UCS)</option><option value="Greedy">Greedy best-first search</option></select>
+        <label for="optimizer">Pickup sequence</label>
+        <select id="optimizer"><option>Hill climbing</option><option>Simulated annealing</option><option>Genetic algorithm</option><option value="FIFO">FIFO baseline</option></select>
+        <div class="range-label"><label for="speed">Run speed</label><b id="speedText"></b></div>
+        <input type="range" min="1" max="20" value="6" id="speed">
+        <p id="toast" role="status" aria-live="polite">Settings apply live and preserve progress.</p>
+      </section>
+      <section class="panel decision">
+        <div class="panel-head"><h2>Agent decision</h2><span class="tag" id="activeSearch"></span></div>
+        <div id="rule" class="rule">Connecting to simulation…</div>
+        <div class="trip"><div>Target<strong id="target">—</strong></div><div>Expanded<strong id="expanded">—</strong></div><div>Position<strong id="position">—</strong></div></div>
+        <label>Remaining pickup sequence</label><div id="queue" class="queue"></div>
+        <div class="stat"><span>Last optimized cost</span><b id="planCost">—</b></div>
+        <div class="stat"><span>Initial duration estimate</span><b id="estimate">—</b></div>
+        <p class="helper">The estimate uses the original tour. Later route changes can affect the actual duration.</p>
+      </section>
+    </aside>
+  </div>
+</section>
+  <section id="benchmark" class="tab hidden">
+    <div class="panel compare-head"><div><h2>Algorithm comparison</h2><p>Entering this tab pauses playback. Compare algorithms on one snapshot of the current map.</p><p id="benchContext" class="context">Run a comparison to view results.</p></div><button class="primary" id="compare">Run comparison</button></div>
+    <div class="bench-grid">
+      <article class="panel"><div class="panel-head"><h2>Search performance</h2></div><div class="table-wrap"><table><thead><tr><th>Algorithm</th><th>Cost</th><th>Moves</th><th>Expanded</th><th>ms</th><th>KiB</th></tr></thead><tbody id="searchResults"><tr><td colspan="6" class="empty">No measurements yet.</td></tr></tbody></table></div><p class="helper">Median of seven timings. Python peak allocation measured separately. BFS minimizes steps; UCS and A* minimize weighted cost.</p></article>
+      <article class="panel"><div class="panel-head"><h2>Search route costs</h2></div><div id="searchBars" class="bars"><p class="helper">No measurements yet.</p></div></article>
+      <article class="panel"><div class="panel-head"><h2>Pickup order optimization</h2></div><div class="table-wrap"><table><thead><tr><th>Optimizer</th><th>Cost</th><th>Evaluations</th><th>ms</th></tr></thead><tbody id="optResults"><tr><td colspan="4" class="empty">No measurements yet.</td></tr></tbody></table></div><p id="exactCost" class="context"></p><p class="helper">All optimizers score the same weighted UCS leg costs for the pending packages. Costs exclude charging and handling.</p></article>
+      <article class="panel"><div class="panel-head"><h2>Best-so-far optimization cost</h2></div><div id="optBars" class="bars"><p class="helper">No measurements yet.</p></div><canvas id="convergence" width="720" height="220" role="img" aria-label="Optimization convergence chart"></canvas><div id="chartLegend" class="legend"></div><p class="helper">Lines hold the last best cost after a method stops. A generation, a swap and an ascent step involve different numbers of evaluations.</p></article>
+      <article class="panel model-panel"><div class="panel-head"><h2>What-if simulations</h2><button class="secondary" id="forecast">Replay alternatives</button></div>
+<p id="forecastNote">Run each pathfinder to completion on an independent copy. Values show additional work from this point.</p>
+<div class="table-wrap"><table><thead><tr><th>Algorithm</th><th>Outcome</th><th>Ticks</th><th>Moves</th><th>Energy</th><th>Charges</th></tr></thead><tbody id="branches"></tbody></table></div></article>
+<article class="panel model-panel"><div class="panel-head"><h2>Linear regression model</h2></div><div class="model-metrics"><div><label>Training samples</label><strong id="trainN">—</strong></div><div><label>Test samples</label><strong id="testN">—</strong></div><div><label>Test MAE (ticks)</label><strong id="mae">—</strong></div><div><label>Test R²</label><strong id="r2">—</strong></div></div><p id="residual"></p><p id="equation" class="equation">Loading model…</p><p class="helper">These metrics describe synthetic missions only. 80/20 train/test split, seed 42. Labels are measured A* mission ticks including handling and charging. The input is the original UCS tour cost.</p></article>
+    </div>
+  </section>
+  <section id="guide" class="tab hidden">
+    <article class="panel guide"><h2>Methodology</h2><p>ATLAS is a deterministic educational single-robot simulator. The robot normally collects five packages and returns the entire batch to the dock. Its map is known; floor costs and obstacles can change during a mission.</p>
+    <h3>Live settings and persistent mission state</h3><p>Changing the pathfinder, optimizer or compatible warehouse layout updates the existing simulation under a lock. The robot keeps its location, energy, battery, cargo, deliveries, elapsed time and trace. Changing a route increments the replanning counter. A layout that blocks the current robot or a required location is rejected. Speed changes playback only. Only Reset creates a new live robot.</p>
+    <h3>Graph search</h3><dl><dt>BFS</dt><dd>A FIFO queue minimizes the number of moves.</dd><dt>DFS</dt><dd>A LIFO stack explores deeply with no optimality guarantee.</dd><dt>UCS</dt><dd>Min-heap ordered by accumulated cost g(n).</dd><dt>Greedy</dt><dd>Min-heap ordered by Manhattan distance h(n) without a cost guarantee.</dd><dt>A*</dt><dd>Min-heap ordered by g(n) + h(n). Manhattan is consistent for cardinal moves with minimum cost 1.</dd></dl>
+    <h3>Optimization</h3><p>The objective is total UCS travel cost from the current robot position, through every pending pickup, then to the dock. Hill climbing searches improving two-position swaps. Simulated annealing sometimes accepts worse swaps as temperature cools. The genetic algorithm uses permutation crossover, swap mutation and elitism. FIFO is the baseline. For five packages, all 120 possible sequences can be evaluated as a ground-truth reference.</p>
+    <h3>Expert rules</h3><p>Before accepting a leg, the robot checks the weighted cost of reaching the target and then the charger, with a reserve of two units. If needed it uses UCS instead of the selected algorithm, charges, or reports a blocked mission. Obstacle edits replan remaining tasks.</p>
+    <h3>Time and energy</h3><p>Entering ordinary floor costs one energy unit and one tick. Weighted floor costs three of each. Each pickup and final unload takes two ticks. Charging adds eight ticks and restores the battery to 65 units. Search memory counts traced Python allocations. Linear regression learns duration from 64 completed A* missions. The other 16 runs test the fitted line.</p>
+    <h3>Experiment boundaries</h3><p>One robot runs in this dashboard. What-if runs use copies of the current mission and honor the battery rules. The separate Python tools include saved layouts, shelf relocation, a multi-robot traffic planner and a two-player stress game. Optional input tools read printed labels and aligned color plans. See UPGRADES.md for commands and limits.</p></article>
+  </section>
+  <footer><span>ATLAS 2.0 · Intelligent Warehouse Automation System</span><span>Abdul Muizz &amp; Daud · COMSATS University Islamabad</span></footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

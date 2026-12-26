@@ -1,0 +1,2 @@
+PASS: frontend controls, live switch while running, queued updates including speed (peak 1 request), what-if copies, paused progress, obstacle, benchmark, cancelled reset, complete delivery, charge, explicit reset.
+Native canvas rendering exercised.

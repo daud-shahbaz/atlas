@@ -1,0 +1,51 @@
+Search comparison:
+BFS cost 14 steps 14 expanded 104 ms 0.1312 KiB 13.37
+DFS cost 86 steps 60 expanded 78 ms 0.1153 KiB 12.57
+UCS cost 14 steps 14 expanded 92 ms 0.159 KiB 20.29
+Greedy cost 14 steps 14 expanded 15 ms 0.0357 KiB 7.08
+A* cost 14 steps 14 expanded 17 ms 0.0405 KiB 7.08
+Pickup optimization:
+FIFO cost 80 order ['P01', 'P02', 'P03', 'P04', 'P05']
+Hill climbing cost 56 order ['P03', 'P02', 'P05', 'P01', 'P04']
+Simulated annealing cost 56 order ['P03', 'P02', 'P05', 'P01', 'P04']
+Genetic algorithm cost 56 order ['P04', 'P01', 'P05', 'P02', 'P03']
+T+000 | Mission initialized.
+T+000 | A* planned 14 moves to P03 (cost 14).
+T+012 | Settings updated · algorithm = BFS
+T+012 | BFS planned 2 moves to P03 (cost 2).
+T+016 | Picked up P03.
+T+016 | BFS planned 7 moves to P02 (cost 15).
+T+033 | Picked up P02.
+T+033 | BFS planned 4 moves to P05 (cost 4).
+T+039 | Picked up P05.
+T+039 | BFS planned 5 moves to P01 (cost 5).
+T+046 | Picked up P01.
+T+046 | BFS planned 7 moves to P04 (cost 9).
+T+057 | Picked up P04.
+T+057 | UCS planned 12 moves to CHARGE (cost 14).
+T+079 | Charging complete (+8 ticks).
+T+079 | BFS planned 9 moves to DOCK (cost 9).
+T+090 | Mission complete: 5 packages delivered.
+{
+  "status": "complete",
+  "position": [
+    1,
+    10
+  ],
+  "battery": 56,
+  "capacity": 65,
+  "carrying": [],
+  "delivered": [
+    "P03",
+    "P02",
+    "P05",
+    "P01",
+    "P04"
+  ],
+  "distance": 58,
+  "energy": 70,
+  "ticks": 90,
+  "recharges": 1,
+  "replans": 1,
+  "settings_changes": 1
+}

@@ -1,0 +1,61 @@
+scenario,algorithm,optimizer,status,initial_cost,moves,energy,ticks,charges,delivered,remaining_battery
+standard,BFS,FIFO,complete,72,74,86,106,1,5,40
+standard,BFS,Hill climbing,complete,50,44,54,66,0,5,11
+standard,BFS,Simulated annealing,complete,50,44,54,66,0,5,11
+standard,BFS,Genetic algorithm,complete,50,44,54,66,0,5,11
+standard,DFS,FIFO,complete,72,138,150,178,2,5,40
+standard,DFS,Hill climbing,complete,50,46,50,62,0,5,15
+standard,DFS,Simulated annealing,complete,50,122,134,162,2,5,56
+standard,DFS,Genetic algorithm,complete,50,46,50,62,0,5,15
+standard,UCS,FIFO,complete,72,66,72,92,1,5,56
+standard,UCS,Hill climbing,complete,50,46,50,62,0,5,15
+standard,UCS,Simulated annealing,complete,50,46,50,62,0,5,15
+standard,UCS,Genetic algorithm,complete,50,46,50,62,0,5,15
+standard,Greedy,FIFO,complete,72,88,110,138,2,5,56
+standard,Greedy,Hill climbing,complete,50,44,54,66,0,5,11
+standard,Greedy,Simulated annealing,complete,50,44,54,66,0,5,11
+standard,Greedy,Genetic algorithm,complete,50,44,54,66,0,5,11
+standard,A*,FIFO,complete,72,66,72,92,1,5,56
+standard,A*,Hill climbing,complete,50,46,50,62,0,5,15
+standard,A*,Simulated annealing,complete,50,46,50,62,0,5,15
+standard,A*,Genetic algorithm,complete,50,46,50,62,0,5,15
+weighted,BFS,FIFO,complete,80,86,116,144,2,5,56
+weighted,BFS,Hill climbing,complete,56,58,70,90,1,5,56
+weighted,BFS,Simulated annealing,complete,56,58,70,90,1,5,56
+weighted,BFS,Genetic algorithm,complete,56,58,72,92,1,5,56
+weighted,DFS,FIFO,complete,80,88,102,122,1,5,22
+weighted,DFS,Hill climbing,complete,56,58,70,90,1,5,56
+weighted,DFS,Simulated annealing,complete,56,58,70,90,1,5,56
+weighted,DFS,Genetic algorithm,complete,56,88,114,134,1,5,12
+weighted,UCS,FIFO,complete,80,88,102,122,1,5,22
+weighted,UCS,Hill climbing,complete,56,58,70,90,1,5,56
+weighted,UCS,Simulated annealing,complete,56,58,70,90,1,5,56
+weighted,UCS,Genetic algorithm,complete,56,58,72,92,1,5,56
+weighted,Greedy,FIFO,complete,80,98,130,158,2,5,40
+weighted,Greedy,Hill climbing,complete,56,58,70,90,1,5,56
+weighted,Greedy,Simulated annealing,complete,56,58,70,90,1,5,56
+weighted,Greedy,Genetic algorithm,complete,56,58,72,92,1,5,56
+weighted,A*,FIFO,complete,80,88,102,122,1,5,22
+weighted,A*,Hill climbing,complete,56,58,70,90,1,5,56
+weighted,A*,Simulated annealing,complete,56,58,70,90,1,5,56
+weighted,A*,Genetic algorithm,complete,56,58,72,92,1,5,56
+disruption,BFS,FIFO,complete,76,78,84,104,1,5,40
+disruption,BFS,Hill climbing,complete,52,48,52,64,0,5,13
+disruption,BFS,Simulated annealing,complete,52,48,52,64,0,5,13
+disruption,BFS,Genetic algorithm,complete,52,48,52,64,0,5,13
+disruption,DFS,FIFO,complete,76,138,148,176,2,5,40
+disruption,DFS,Hill climbing,complete,52,122,132,160,2,5,56
+disruption,DFS,Simulated annealing,complete,52,48,52,64,0,5,13
+disruption,DFS,Genetic algorithm,complete,52,48,52,64,0,5,13
+disruption,UCS,FIFO,complete,76,78,84,104,1,5,40
+disruption,UCS,Hill climbing,complete,52,48,52,64,0,5,13
+disruption,UCS,Simulated annealing,complete,52,48,52,64,0,5,13
+disruption,UCS,Genetic algorithm,complete,52,48,52,64,0,5,13
+disruption,Greedy,FIFO,complete,76,80,86,106,1,5,40
+disruption,Greedy,Hill climbing,complete,52,50,54,66,0,5,11
+disruption,Greedy,Simulated annealing,complete,52,54,60,80,1,5,56
+disruption,Greedy,Genetic algorithm,complete,52,54,60,80,1,5,56
+disruption,A*,FIFO,complete,76,78,84,104,1,5,40
+disruption,A*,Hill climbing,complete,52,48,52,64,0,5,13
+disruption,A*,Simulated annealing,complete,52,48,52,64,0,5,13
+disruption,A*,Genetic algorithm,complete,52,48,52,64,0,5,13

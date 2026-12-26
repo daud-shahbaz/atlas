@@ -1,0 +1,37 @@
+scenario,seed,exact_cost,algorithm,order,cost,initial,evaluations,time_ms
+standard,42,50,FIFO,"['P01', 'P02', 'P03', 'P04', 'P05']",72,72,1,0.0274
+standard,42,50,Hill climbing,"['P03', 'P02', 'P05', 'P01', 'P04']",50,72,41,0.0625
+standard,42,50,Simulated annealing,"['P01', 'P05', 'P02', 'P03', 'P04']",50,72,101,0.3214
+standard,42,50,Genetic algorithm,"['P04', 'P03', 'P02', 'P05', 'P01']",50,72,2401,14.007
+standard,43,50,FIFO,"['P01', 'P02', 'P03', 'P04', 'P05']",72,72,1,0.0055
+standard,43,50,Hill climbing,"['P03', 'P02', 'P05', 'P01', 'P04']",50,72,41,0.0537
+standard,43,50,Simulated annealing,"['P03', 'P02', 'P05', 'P01', 'P04']",50,72,101,0.2649
+standard,43,50,Genetic algorithm,"['P04', 'P03', 'P02', 'P05', 'P01']",50,72,2401,12.2804
+standard,44,50,FIFO,"['P01', 'P02', 'P03', 'P04', 'P05']",72,72,1,0.0023
+standard,44,50,Hill climbing,"['P03', 'P02', 'P05', 'P01', 'P04']",50,72,41,0.0519
+standard,44,50,Simulated annealing,"['P04', 'P01', 'P05', 'P02', 'P03']",50,72,101,0.525
+standard,44,50,Genetic algorithm,"['P04', 'P01', 'P05', 'P02', 'P03']",50,72,2401,11.9451
+weighted,42,56,FIFO,"['P01', 'P02', 'P03', 'P04', 'P05']",80,80,1,0.0049
+weighted,42,56,Hill climbing,"['P03', 'P02', 'P05', 'P01', 'P04']",56,80,41,0.0543
+weighted,42,56,Simulated annealing,"['P03', 'P02', 'P05', 'P01', 'P04']",56,80,101,0.2638
+weighted,42,56,Genetic algorithm,"['P04', 'P01', 'P05', 'P02', 'P03']",56,80,2401,9.9917
+weighted,43,56,FIFO,"['P01', 'P02', 'P03', 'P04', 'P05']",80,80,1,0.0022
+weighted,43,56,Hill climbing,"['P03', 'P02', 'P05', 'P01', 'P04']",56,80,41,0.0484
+weighted,43,56,Simulated annealing,"['P03', 'P02', 'P05', 'P01', 'P04']",56,80,101,0.3184
+weighted,43,56,Genetic algorithm,"['P04', 'P01', 'P05', 'P02', 'P03']",56,80,2401,10.1203
+weighted,44,56,FIFO,"['P01', 'P02', 'P03', 'P04', 'P05']",80,80,1,0.002
+weighted,44,56,Hill climbing,"['P03', 'P02', 'P05', 'P01', 'P04']",56,80,41,0.0491
+weighted,44,56,Simulated annealing,"['P03', 'P02', 'P05', 'P01', 'P04']",56,80,101,0.3176
+weighted,44,56,Genetic algorithm,"['P04', 'P01', 'P05', 'P02', 'P03']",56,80,2401,11.3105
+disruption,42,52,FIFO,"['P01', 'P02', 'P03', 'P04', 'P05']",76,76,1,0.0071
+disruption,42,52,Hill climbing,"['P01', 'P05', 'P02', 'P03', 'P04']",52,76,41,0.0571
+disruption,42,52,Simulated annealing,"['P04', 'P03', 'P02', 'P05', 'P01']",52,76,101,0.3822
+disruption,42,52,Genetic algorithm,"['P04', 'P03', 'P02', 'P05', 'P01']",52,76,2401,11.1774
+disruption,43,52,FIFO,"['P01', 'P02', 'P03', 'P04', 'P05']",76,76,1,0.0021
+disruption,43,52,Hill climbing,"['P01', 'P05', 'P02', 'P03', 'P04']",52,76,41,0.0488
+disruption,43,52,Simulated annealing,"['P03', 'P02', 'P05', 'P01', 'P04']",52,76,101,0.2501
+disruption,43,52,Genetic algorithm,"['P04', 'P01', 'P05', 'P02', 'P03']",52,76,2401,15.5295
+disruption,44,52,FIFO,"['P01', 'P02', 'P03', 'P04', 'P05']",76,76,1,0.0022
+disruption,44,52,Hill climbing,"['P01', 'P05', 'P02', 'P03', 'P04']",52,76,41,0.0513
+disruption,44,52,Simulated annealing,"['P04', 'P03', 'P02', 'P05', 'P01']",52,76,101,0.3129
+disruption,44,52,Genetic algorithm,"['P04', 'P01', 'P05', 'P02', 'P03']",52,76,2401,15.1117

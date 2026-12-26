@@ -117,8 +117,10 @@ $("editObstacles").onchange=()=>{
 $("map").onclick=e=>{
   if(!$("editObstacles").checked||!state)return;
   const rect=$("map").getBoundingClientRect();
-  const x=Math.floor((e.clientX-rect.left)/rect.width*state.map.width);
-  const y=Math.floor((e.clientY-rect.top)/rect.height*state.map.height);
+  const u=((e.clientX-rect.left)*1800/rect.width-780)/60;
+  const v=((e.clientY-rect.top)*1040/rect.height-100)/32;
+  const x=Math.round((v+u)/2),y=Math.round((v-u)/2);
+  if(x<0||y<0||x>=state.map.width||y>=state.map.height)return;
   issue("obstacle",{x,y});
 };
 setInterval(()=>{
@@ -157,6 +159,7 @@ function render(){
   set("activeSearch",state.status==="complete"?"Idle":state.last_algorithm);
   set("expanded",state.visited.length);set("rule",state.rule);
   set("planCost",state.plan_cost===null?"Unreachable":state.plan_cost+" units");
+  $("parcel").style.opacity=r.carrying.length?1:0;
   set("cargo",r.carrying.length+" on board · "+Object.keys(state.pending).length+" pending");
   set("settingsCount",state.settings_changes+(state.settings_changes===1?" change":" changes"));
   const inRange=model&&state.initial_cost>=model.min_cost&&state.initial_cost<=model.max_cost;
@@ -171,96 +174,129 @@ function render(){
   controls();drawMap();
 }
 
-// Artwork uses a fixed 72-unit cell. Only CSS scales the backing canvas.
+// Axonometric floor. The click handler above inverts these two basis vectors.
+const project=([i,j])=>[780+60*(i-j),100+32*(i+j)];
+let previousRobot,animation;
 function drawMap(){
   if(!state)return;
-  const c=$("map"),g=c.getContext("2d"),m=state.map;
+  const r=state.robot,old=previousRobot;
   const edit=$("editObstacles").checked;
-  set("mapMode",edit?"Edit mode":({standard:"Standard",weighted:"Weighted",disruption:"Disrupted",custom:"Saved"})[state.scenario]);
-  c.style.cursor=edit?"crosshair":"default";
-  const center=([x,y])=>[72*x+36,72*y+36];
-  const key=p=>p.join(",");
-  const rough=new Set(m.rough.map(key)),vis=new Set(state.visited.map(key));
-  function box(x,y,w,h,r,color,outline){
-    g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill();
-    if(outline){g.strokeStyle=outline;g.lineWidth=2;g.stroke()}
+  set("mapMode",edit?"Edit mode":({standard:"Standard warehouse",weighted:"Weighted floor",disruption:"Disrupted aisles",custom:"Saved warehouse"})[state.scenario]);
+  $("map").style.cursor=edit?"crosshair":"default";
+  if(old && old.ticks===r.ticks && old.position.join()===r.position.join() && animation){
+    paint(animation.at,animation.lift);return;
   }
-  function line(points,color,width=2,dash=[]){
-    g.beginPath();g.setLineDash(dash);g.lineWidth=width;g.strokeStyle=color;g.lineCap="round";g.lineJoin="round";
-    points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.setLineDash([]);
+  previousRobot=r;
+  if(animation)cancelAnimationFrame(animation.frame);
+  animation=null;
+  const target=project(r.position);
+  const pickup=old && old.carrying.length<r.carrying.length;
+  if(!old||r.ticks<=old.ticks||typeof requestAnimationFrame==="undefined"||
+     matchMedia("(prefers-reduced-motion: reduce)").matches||
+     (!pickup&&old.position.join()===r.position.join()))return paint(target,1);
+  const start=project(old.position),begin=performance.now();
+  const duration=Math.min(1000/state.speed, pickup?400:320);
+  function frame(now){
+    const t=Math.min(1,Math.max(0,(now-begin)/duration));
+    const f=running?t:t*t*(3-2*t);
+    const at=start.map((v,i)=>v+(target[i]-v)*f);
+    const lift=pickup?t:1;
+    paint(at,lift);
+    animation=t<1?{at,lift,frame:requestAnimationFrame(frame)}:null;
   }
-  function dot(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
-  function label(text,x,y,color,size=17){
-    g.font="bold "+size+"px Arial";g.fillStyle=color;g.textAlign="center";g.textBaseline="middle";g.fillText(text,x,y);
+  frame(begin);
+}
+function paint(at,lift){
+  const g=$("map").getContext("2d"),m=state.map,r=state.robot;
+  g.clearRect(0,0,1800,1040);
+  g.lineJoin="round";g.lineCap="round";
+  function path(points,fill,stroke,width=2){
+    g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+    if(fill){g.closePath();g.fillStyle=fill;g.fill()}
+    if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}
   }
-  g.fillStyle="#374c60";g.fillRect(0,0,c.width,c.height);
-  for(let y=0;y<m.height;y++)for(let x=0;x<m.width;x++){
-    const a=x*72,b=y*72,k=key([x,y]);
-    const explored=$("showSearch").checked&&vis.has(k);
-    box(a+1,b+1,70,70,2,explored?"#25566a":rough.has(k)?"#443c35":"#203449");
-    if(rough.has(k)){
-      g.save();g.beginPath();g.rect(a+3,b+3,66,66);g.clip();
-      for(let k=-60;k<72;k+=16)line([[a+k,b+72],[a+k+72,b]],"#816440",3);
-      g.restore();
-    }
+  const diamond=(x,y,w)=>[[x-w,y],[x,y-w*8/15],[x+w,y],[x,y+w*8/15]];
+  function block(x,y,w,h,top,left,right){
+    const [a,b,c,d]=diamond(x,y-h,w),down=([u,v])=>[u,v+h];
+    path([a,d,down(d),down(a)],left);
+    path([d,c,down(c),down(d)],right);
+    path([a,b,c,d],top);
   }
-  line([m.dock,...state.trace].map(center),"#77a4b9",4,[3,11]);
-  for(const p of m.shelves){
-    const [x,y]=center(p);
-    box(x-32,y-32,64,66,5,"#122234");
-    box(x-31,y-32,62,60,5,"#506881","#91a8bc");
-    for(let i=0;i<2;i++){
-      box(x-26,y-26+27*i,52,21,2,"#314b64");
-      for(let j=0;j<3;j++){
-        const a=x-24+17*j,b=y-24+27*i;
-        box(a,b,14,16,2,(i+j+p[0]+p[1])%3?"#7890a6":"#92a9bb");
-        line([[a+3,b+3],[a+11,b+3]],"#b4c6d1",1.5);
+  function label(text,x,y,color,size=21){
+    g.font="bold "+size+"px DM Sans, Segoe UI, sans-serif";
+    g.textAlign="center";g.textBaseline="middle";g.fillStyle=color;g.fillText(text,x,y);
+  }
+  const rough=new Set(m.rough.map(String)),seen=new Set(state.visited.map(String));
+  const show=$("showSearch").checked;
+  path([[60,452],[1020,964],[1740,580],[1740,603],[1020,987],[60,475]],"#a7c5d8");
+  path([[60,452],[1020,964],[1020,987],[60,475]],"#c9dfea");
+  for(let j=0;j<m.height;j++)for(let i=0;i<m.width;i++){
+    const p=[i,j],k=String(p),[x,y]=project(p);
+    const cost=rough.has(k);
+    path(diamond(x,y,60),show&&seen.has(k)?"#b0efe4":cost?"#fff1d4":(i+j)%2?"#f1f8fc":"#f7fbfe","#d3e4ec",1.6);
+    if(cost)for(let n=-1;n<=1;n++)path([[x-17+n*15,y+9+n*8],[x+17+n*15,y-9+n*8]],null,"#f2ca83",4);
+  }
+  for(const [p,name,color] of [[m.dock,"DOCK","#167fc1"],[m.charger,"⚡","#7860c5"]]){
+    const [x,y]=project(p);path(diamond(x,y,56),color);
+    label(name,x,y,"white",name==="DOCK"?17:32);
+  }
+  if(state.trace.length)path([m.dock,...state.trace].map(project),null,"#9bcbd8",5);
+  if(state.path.length){
+    const route=[at,...state.path.slice(1).map(project)];
+    path(route,null,"white",15);path(route,null,"#099ed1",8);
+    for(const [x,y] of route.slice(1,-1))path(diamond(x,y,6),"white");
+  }
+  const objects=[];
+  function add(p,draw){objects.push({depth:p[0]+p[1],draw})}
+  for(const p of m.shelves)add(p,()=>{
+    const [x,y]=project(p);
+    path(diamond(x+5,y+4,58),"#bed4e0");
+    block(x,y,54,54,"#e1eff6","#6998b4","#426a8a");
+    for(const side of [-1,1]){
+      for(let row=0;row<2;row++)for(let col=0;col<3;col++){
+        const u=5+col*16,v=48-row*24;
+        const pt=(a,b)=>[x+side*a,y+29-a*8/15-b];
+        path([pt(u,v),pt(u+13,v),pt(u+13,v-16),pt(u,v-16)],side<0?"#c0dbe9":"#94b9d0");
+        path([pt(u+4,v-4),pt(u+9,v-4)],null,"#ebf7ff",2);
       }
     }
-    line([[x-29,y-2],[x+29,y-2]],"#b2c3d1",2);
+    path(diamond(x,y-54,52),"#d5e8f3","#f6fcff",3);
+    path([[x-24,y-67],[x+24,y-41]],null,"#bad6e6",3);
+  });
+  for(const p of m.obstacles)add(p,()=>{
+    const [x,y]=project(p);block(x,y,49,26,"#ff817a","#cd4949","#a83243");label("×",x,y-26,"white",36);
+  });
+  function parcel(x,y,w){
+    block(x,y,w,w*.79,"#ffdb94","#d68029","#f6aa43");
+    path([[x-w*.48,y-w*1.04],[x+w*.48,y-w*.54],[x+w*.48,y-w*.23]],null,"#fff4d9",w*.21);
   }
-  for(const p of m.obstacles){
-    const [x,y]=center(p);
-    box(x-29,y-29,58,58,8,"#693742","#fd8176");
-    for(const v of [-1,1])line([[x-13,y+13*v],[x+13,y-13*v]],"#ff9584",6);
-  }
-  for(const [p,color,name] of [[m.dock,"#74afff","DOCK"],[m.charger,"#caadff","CHARGE"]]){
-    const [x,y]=center(p);
-    box(x-33,y-33,66,66,8,name==="DOCK"?"#1b467a":"#423664",color);
-    if(name==="DOCK"){
-      line([[x,y-24],[x,y+3],[x-12,y-9],[x,y+3],[x+12,y-9]],color,5);
-    }else{
-      g.beginPath();g.moveTo(x+6,y-28);g.lineTo(x-13,y-6);g.lineTo(x-2,y-6);
-      g.lineTo(x-6,y+8);g.lineTo(x+14,y-15);g.lineTo(x+3,y-15);g.fillStyle=color;g.fill();
-    }
-    label(name,x,y+20,color,14);
-  }
-  line(state.path.map(center),"#112d3f",12);
-  line(state.path.map(center),"#60ddff",6);
-  for(const p of state.path.slice(1,-1)){
-    const [x,y]=center(p);dot(x,y,5,"#baf3ff");
-  }
+  const labels=[];
   for(const [id,p] of Object.entries(state.pending)){
-    const [x,y]=center(p);
-    if(key(p)===key(state.target||[]))box(x-33,y-33,66,66,8,"#654d24","#ffce64");
-    box(x-21,y-25,42,34,4,"#e6982a","#ffd170");
-    box(x-20,y-24,40,10,2,"#ffce6e");
-    box(x-5,y-25,10,21,1,"#fff0bc");
-    line([[x+9,y+2],[x+15,y+2]],"#754b1d",3);
-    label(id,x,y+22,"#ffdb87",18);
+    const [x,y]=project(p);
+    if(String(p)===String(state.target))path(diamond(x,y,55),"#ffe0a1","#efaa36",4);
+    if(String(p)!==String(r.position))add(p,()=>parcel(x,y,38));
+    labels.push([id,x,y-72]);
   }
-  const [x,y]=center(state.robot.position);
-  const atDock=key(state.robot.position)===key(m.dock);
-  g.save();g.translate(x,y-(atDock?8:0));if(atDock)g.scale(.8,.8);
-  g.shadowColor="#47ffd9";g.shadowBlur=15;
-  box(-24,-24,48,48,13,"#66f6c8","#c5ffe8");g.shadowBlur=0;
-  for(const v of [-1,1])box(26*v-4,-13,8,26,3,"#0b1d30","#9de5d2");
-  box(-18,-15,36,21,7,"#11283a");
-  for(const v of [-1,1])dot(v*8,-5,4,"#8affd8");
-  box(-8,12,16,4,2,"#187b6b");g.restore();
-  
-  if(state.robot.carrying.length){
-    dot(x+23,y-22,13,"#ffc341");label(String(state.robot.carrying.length),x+23,y-21,"#442e08",16);
+  const [x,y]=at;
+  const botDepth=(y-100)/32;
+  objects.push({depth:botDepth+.1,draw:()=>{
+    path(diamond(x,y+3,53),"#83bdc9");
+    block(x,y,49,15,"#115485","#113859","#092c53");
+    block(x,y-12,52,27,"#91efe5","#13b7ae","#0879a3");
+    path(diamond(x,y-39,42),"#209eaa","white",4);
+    path([[x-41,y-28],[x-10,y-12]],null,"#083251",10);
+    for(const n of [17,34])path([[x-n,y-7-n*.53],[x-n+5,y-4-n*.53]],null,"#a6fff4",4);
+    if(r.carrying.length||Object.values(state.pending).some(p=>String(p)===String(r.position))){
+      const z=lift<1?39+32*Math.sin(Math.PI*lift):39;
+      parcel(x,y-z,27);
+      if(r.carrying.length)label(String(r.carrying.length),x-12,y-z-7,"#593400",15);
+    }
+  }});
+  objects.sort((a,b)=>a.depth-b.depth).forEach(o=>o.draw());
+  for(const [id,u,v] of labels){
+    g.beginPath();g.roundRect(u-30,v-15,60,30,10);
+    g.fillStyle=id===state.destination?"#134460":"#fff";g.fill();
+    label(id,u,v,id===state.destination?"white":"#885112",20);
   }
 }
 function bars(id,rows){

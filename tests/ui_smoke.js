@@ -35,7 +35,7 @@ function canvas(id,w,h){
   else{const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:(()=>{drawCount++}),set:(t,k,v)=>(t[k]=v,true)});el.getContext=()=>ctx}
   el.getBoundingClientRect=()=>({left:0,top:0,width:w,height:h})
 }
-canvas("map",1152,864);canvas("convergence",720,220);
+canvas("map",1800,1040);canvas("convergence",720,220);
 elements.speed.value="20";elements.showSearch.checked=true;
 const doc={
  getElementById(id){assert(elements[id],"Unknown element id "+id);return elements[id]},
@@ -92,7 +92,7 @@ function unchanged(a,b){
     assert.equal(elements.settingsCount.textContent,"4 changes");
     elements.editObstacles.checked=true;elements.editObstacles.onchange();
     const point=after.path.slice(1).find(p=>![...Object.values(after.pending),after.map.dock,after.map.charger].some(q=>q.join()===p.join()));
-    assert(point);elements.map.onclick({clientX:(point[0]+.5)*72,clientY:(point[1]+.5)*72});
+    assert(point);elements.map.onclick({clientX:780+60*(point[0]-point[1]),clientY:100+32*(point[0]+point[1])});
     await until(()=>vm.runInContext("pending===0",ctx));
     const blocked=await getState();
     assert(blocked.map.obstacles.some(p=>p.join()===point.join()));
